@@ -79,7 +79,3 @@ So: PRs must pass commitlint; after merge, semantic-release runs and may create 
 - **No release on PR:** The release job must run only on `push`, not `pull_request`, so that semantic-release runs after merge.
 - **Base ref for commitlint:** On push, use `github.event.before` when valid; otherwise merge-base with `origin/main` or `origin/rc` so only new commits are checked.
 - **Asset path:** The `path` in `@semantic-release/github` must be the directory that contains the skill (e.g. `semantic-release`), not the repo root.
-
-## Reference
-
-See [references/semantic-release-pattern-study.md](references/semantic-release-pattern-study.md) for a condensed study of intent-skill and brain-skill configuration.
