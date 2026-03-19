@@ -4,45 +4,40 @@ description: >-
   Set up and use semantic-release for versioning and GitHub releases from
   conventional commits. Use when adding or updating semantic-release in a repo,
   configuring branches/plugins/assets, wiring commitlint and GitHub Actions, or
-  when the user asks how to release a skill or package with conventional commits.
+  when the user asks how to release with conventional commits.
 license: GPL-3.0
 ---
 
-# Semantic release for skill and package repos
+# Semantic release
 
-This skill guides agents through configuring **semantic-release** so that versions and GitHub releases are driven by **conventional commits**. It follows the pattern used in intent-skill and brain-skill: commitlint, releaserc, and a single release workflow.
+This skill guides agents through configuring **semantic-release** so that versions and GitHub releases are driven by **conventional commits**: commitlint, releaserc, and a single release workflow.
 
 ## When to use this skill
 
 - Adding or updating semantic-release in a repository.
 - Configuring branches (main + rc/alpha/beta), plugins (commit-analyzer, release-notes-generator, github), and release assets.
 - Wiring commitlint and a GitHub Actions release workflow.
-- Releasing an Agent Skills skill (a directory with `SKILL.md`) as a GitHub release asset.
 - Explaining or debugging version bumps and release notes from conventional commits.
 
-## Directory layout (skill repo)
+## Directory layout
 
-For a repo that is an Agent Skills skill (e.g. `semantic-release-skill`):
+Typical layout for a repo using semantic-release with commitlint and GitHub Actions:
 
 ```
 repo/
 ├── .releaserc.json          # branches, plugins, github assets
 ├── .github/workflows/release.yml
-├── package.json             # private, semantic-release + commitlint + husky
+├── package.json             # semantic-release, commitlint, husky scripts and deps
 ├── commitlint.config.js
-├── .husky/commit-msg
-└── <skill-name>/            # single folder published as release asset
-    ├── SKILL.md
-    ├── references/
-    └── assets/
+└── .husky/commit-msg
 ```
 
-The **asset** in `.releaserc.json` should be the folder that contains `SKILL.md` (e.g. `semantic-release`), so each GitHub release attaches that folder as a zip.
+The **asset** in `.releaserc.json` is the path (file or directory) to attach to each GitHub release.
 
 ## .releaserc.json
 
 - **Branches:** `main` for stable; `rc`, `alpha`, `beta` for prereleases (each with `prerelease: "<name>"`).
-- **Plugins:** Use `@semantic-release/commit-analyzer` and `@semantic-release/release-notes-generator` with `preset: "conventionalcommits"`. Use `@semantic-release/github` with `assets: [{ "path": "<skill-dir>", "label": "<skill-dir>" }]`.
+- **Plugins:** Use `@semantic-release/commit-analyzer` and `@semantic-release/release-notes-generator` with `preset: "conventionalcommits"`. Use `@semantic-release/github` with `assets` listing the path(s) and label(s) to attach to each release.
 - **Do not** add `@semantic-release/npm` unless the repo is an npm package you intend to publish.
 
 ## GitHub Actions release workflow
@@ -54,7 +49,7 @@ So: PRs must pass commitlint; after merge, semantic-release runs and may create 
 
 ## package.json
 
-- Set `"private": true` for skill-only repos.
+- Use `"private": true` if not publishing to npm.
 - Scripts: `"semantic-release": "semantic-release"`, `"commitlint": "commitlint --edit"`, `"prepare": "husky"`.
 - DevDependencies: `@commitlint/cli`, `@commitlint/config-conventional`, `conventional-changelog-conventionalcommits`, `husky`, `semantic-release`.
 
@@ -78,4 +73,4 @@ So: PRs must pass commitlint; after merge, semantic-release runs and may create 
 
 - **No release on PR:** The release job must run only on `push`, not `pull_request`, so that semantic-release runs after merge.
 - **Base ref for commitlint:** On push, use `github.event.before` when valid; otherwise merge-base with `origin/main` or `origin/rc` so only new commits are checked.
-- **Asset path:** The `path` in `@semantic-release/github` must be the directory that contains the skill (e.g. `semantic-release`), not the repo root.
+- **Asset path:** The `path` in `@semantic-release/github` must point to the directory or file to attach to the release (e.g. a built artifact or content directory), not the repo root.
